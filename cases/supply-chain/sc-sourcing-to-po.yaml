@@ -1,0 +1,99 @@
+id: sc-sourcing-to-po
+title: 采购寻源到下单
+domain: supply-chain
+status: demo
+owner: Fanfan
+updated: 2026-12-09
+industry: 通用
+systems: [YonBIP]
+products: [YonWork, YonBIP]
+system: YonBIP
+visual: compare
+
+summary: 几句话走完寻源：建议供应商、发询价、读回信比价、推荐定标、生成采购订单
+
+description: >
+  采购需求审批后，采购员要建询价单、逐家发邮件询价、等供应商回信、把报价抄进系统比价、定标，最后下推采购订单。每一步在系统里都有单据，但要一个个菜单去点，中间还要来回收发邮件。比价时往往只看价格，交期赶不赶得上、比上次成交贵了多少，还得另外去查。
+
+pain_points:
+  - title: 询价靠手工
+    detail: 询价单从需求重新录入，再逐家给供应商发邮件
+  - title: 报价散在邮件里
+    detail: 供应商回信里的单价和交期要手工抄进系统、自己排比价表
+  - title: 比价只看价格
+    detail: 交期能否赶上需求日、比上次成交价高多少，要另外去翻
+  - title: 单据来回点
+    detail: 询价、报价、定标、订单分在不同菜单，一个需求要点很多次
+
+flow:
+  - step: 需求审批通过
+    lane: erp
+    note: 待寻源的采购需求
+  - step: 建议供应商
+    lane: ai
+    note: 按历史成交次数和最近一次
+    edge: 需求
+  - step: 发询价单和邮件
+    lane: ai
+    note: 系统建单发布，逐家发邮件
+  - step: 供应商回复报价
+    lane: user
+    note: 邮件回复单价和交期
+    edge: 询价邮件
+  - step: 读回信比价推荐
+    lane: ai
+    note: 比价格、交期和上次成交价
+    edge: 报价邮件
+  - step: 采购员确认定标
+    lane: user
+    type: decision
+    note: 同意推荐，或改选一家
+    edge: 推荐理由
+  - step: 生成采购订单
+    lane: erp
+    note: 按定标价下推，保存待审
+    edge: 定标
+
+en:
+  title: Sourcing to Purchase Order
+  industry: General
+  summary: "A few sentences run sourcing: suppliers, RFQ emails, quotes from replies, award, PO"
+  description: >
+    After a request is approved, the buyer builds an RFQ, emails each supplier, keys the quoted prices into the system, compares, awards and raises the PO. Each step is a separate screen, with emails in between. The comparison is often on price alone; meeting the need date and the change from the last price paid need a separate search.
+  pain_points:
+    - title: RFQs done by hand
+      detail: The RFQ is re-keyed from the request, then each supplier is emailed in turn
+    - title: Quotes buried in email
+      detail: Prices and lead times in supplier replies are keyed in and compared by hand
+    - title: Compared on price alone
+      detail: Meeting the need date and the change from the last price need another search
+    - title: Too many screens
+      detail: RFQ, quotes, award and PO sit in different menus; one request takes many clicks
+  flow:
+    - step: Request approved
+      lane: erp
+      note: A purchase request to source
+    - step: Suggest suppliers
+      lane: ai
+      note: By past orders and the latest one
+      edge: Request
+    - step: RFQ and emails
+      lane: ai
+      note: RFQ published, one email per supplier
+    - step: Suppliers quote
+      lane: user
+      note: Reply with price and lead time
+      edge: RFQ email
+    - step: Compare, recommend
+      lane: ai
+      note: Price, lead time and last price paid
+      edge: Quote emails
+    - step: Buyer awards
+      lane: user
+      type: decision
+      note: Accepts the pick or chooses another
+      edge: Reasons
+    - step: Create the PO
+      lane: erp
+      note: At the awarded price, saved for review
+      edge: Award
