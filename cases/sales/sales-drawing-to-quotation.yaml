@@ -1,0 +1,92 @@
+id: sales-drawing-to-quotation
+title: 按图纸智能报价工作台
+domain: sales
+status: [delivered]
+owner: Elmond
+updated: 2026-12-15
+products: [YonWork]
+system: ERP
+visual: doc
+
+summary: 读图纸和规格，用ERP历史与成本数据测算报价，改一项总价自动重算
+
+description: >
+  按图生产的企业收到客户询价后，工程和销售要看图纸、查物料与工时、翻历史报价，再逐项算出报价。
+  数据分散在ERP和文件服务器里，一份报价往往要花好几个人天。
+
+pain_points:
+  - title: 报价耗费人天
+    detail: 每份报价都要人工查图、查价、逐项计算
+  - title: 数据分散多处
+    detail: 成本与历史报价分散在ERP和文件服务器
+
+flow:
+  - step: 客户发来询价
+    lane: user
+    note: 图纸与规格
+  - step: 读取图纸规格
+    lane: ai
+    note: 材料、尺寸、工序要求
+    edge: 图纸
+  - step: 读取成本数据
+    lane: erp
+    note: 物料价格、工时、历史报价
+  - step: 测算报价
+    lane: ai
+    note: 逐项列出成本构成
+  - step: 工作台微调
+    lane: user
+    note: 改任一项，总价自动重算
+    edge: 报价草稿
+  - step: 输出报价单
+    lane: ai
+    note: 发给客户
+    edge: 确认
+
+extensions:
+  - title: 推荐工艺路线
+    detail: "从相似历史订单得出统一的工程流程，不再靠人逐单判断"
+  - title: 报价时预估交期
+    detail: "结合工艺路线与产能，在报价阶段就给客户交期"
+  - case: fin-quote-vs-actual-cost
+
+en:
+  title: Drawing-to-Quote Workspace
+  summary: Reads the drawing, prices it from ERP cost and quote history, recalculates as you edit
+  description: >
+    When a make-to-drawing manufacturer gets an RFQ, engineering and sales read the drawing, look up materials
+    and labour, check past quotes and build the price line by line. The data sits across the ERP and a file
+    server, so one quote can take several man-days.
+  pain_points:
+    - title: Quotes take man-days
+      detail: Every quote means reading drawings, finding prices and calculating by hand
+    - title: Data in many places
+      detail: Costs and past quotes are split between the ERP and a file server
+  flow:
+    - step: Customer sends RFQ
+      lane: user
+      note: Drawing and specs
+    - step: Read the drawing
+      lane: ai
+      note: Material, dimensions, process needs
+      edge: Drawing
+    - step: Read cost data
+      lane: erp
+      note: Material prices, labour, past quotes
+    - step: Price the quote
+      lane: ai
+      note: Every cost line shown
+    - step: Fine-tune in workspace
+      lane: user
+      note: Change any line; the total recalculates
+      edge: Draft quote
+    - step: Issue the quote
+      lane: ai
+      note: Sent to the customer
+      edge: Confirmed
+  extensions:
+    - title: Route from past jobs
+      detail: "One standard workflow chosen from similar past jobs, not one person's call"
+    - title: Delivery date when quoting
+      detail: "Route plus capacity gives the customer a delivery date when they get the quote"
+    - case: fin-quote-vs-actual-cost

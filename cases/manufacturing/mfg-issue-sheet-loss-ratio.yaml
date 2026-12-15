@@ -1,0 +1,83 @@
+id: mfg-issue-sheet-loss-ratio
+title: 领料单拍照过账与损耗率
+domain: manufacturing
+status: [to-verify]
+owner: Elmond
+updated: 2026-12-15
+industry: 食品制造
+products: [YonWork]
+system: ERP
+visual: doc
+
+summary: 领料单拍照当天过账，并按BOM理论用量算出每个产品、每种物料的损耗率
+
+description: >
+  食品厂按生产单领料，实领数量写在纸上，录入系统往往滞后，库存当天不准。
+  理论用量和实际用量没有对比，损耗多少只能凭感觉。
+
+pain_points:
+  - title: 领料录入滞后
+    detail: 纸上的实领数量晚录入，当天库存不准
+  - title: 损耗看不见
+    detail: 没有理论用量与实际用量的对比
+
+flow:
+  - step: 生产订单
+    lane: erp
+  - step: BOM建议领料
+    lane: erp
+    note: 按计划产量打印领料单
+  - step: 填写实领数量
+    lane: user
+    note: 称重物料写实际重量
+    edge: 领料单
+  - step: 拍照上传
+    lane: user
+  - step: 识别与校验
+    lane: ai
+    type: decision
+    note: 按行号匹配，读不清退回
+    edge: 照片
+  - step: 领料过账
+    lane: erp
+    note: 当天扣减库存
+  - step: 损耗率报表
+    lane: erp
+    note: 理论用量对比实际用量
+
+en:
+  title: Issue Sheet Photo & Loss Ratio
+  industry: Food manufacturing
+  summary: Posts issues the same day from a photo and measures loss per product against the BOM
+  description: >
+    A food plant issues materials against production orders, but the actual quantities are written on paper
+    and keyed in late, so stock is wrong on the day. Nobody compares standard usage with actual usage, so
+    loss is a guess.
+  pain_points:
+    - title: Issues keyed in late
+      detail: Paper quantities are entered late, so today's stock is off
+    - title: Loss is invisible
+      detail: No comparison of standard usage against actual usage
+  flow:
+    - step: Production order
+      lane: erp
+    - step: BOM issue list
+      lane: erp
+      note: Printed for planned output
+    - step: Write actual qty
+      lane: user
+      note: Weighed items in kg
+      edge: Issue sheet
+    - step: Send a photo
+      lane: user
+    - step: Read and check
+      lane: ai
+      type: decision
+      note: Match by line ID; unclear lines return
+      edge: Photo
+    - step: Post the issue
+      lane: erp
+      note: Stock reduced the same day
+    - step: Loss ratio report
+      lane: erp
+      note: Standard vs actual usage

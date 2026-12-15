@@ -40,6 +40,10 @@ flow:
     note: 一页总览与重点提示
     edge: 总览
 
+extensions:
+  - title: 月结分析与预测
+    detail: "月结完成后自动生成环比对比、分析说明与预测"
+
 en:
   title: Company Financial Overview
   industry: General
@@ -70,6 +74,9 @@ en:
       lane: user
       note: One page with key points
       edge: Overview
+  extensions:
+    - title: Close analysis & forecast
+      detail: "After close, comparison, commentary and forecast are drafted automatically"
 
 sources:
   - Skill financial status (company-financial-overview)

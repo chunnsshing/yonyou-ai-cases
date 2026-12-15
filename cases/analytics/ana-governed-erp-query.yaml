@@ -1,0 +1,79 @@
+id: ana-governed-erp-query
+title: 统一口径与权限的ERP问答
+domain: analytics
+status: [to-verify]
+owner: Elmond
+updated: 2026-12-15
+products: [YonWork]
+system: ERP
+visual: chat
+
+summary: 管理层用自然语言提问，AI按统一指标口径和角色权限从ERP取数作答
+
+description: >
+  管理层想随时问库存、销售、采购、生产的数字，但每个人对毛利等指标的算法不同，
+  也不是每个人都能看所有仓库、客户或成本数据。现在要找人拉报表，口径也难统一。
+
+pain_points:
+  - title: 指标口径不统一
+    detail: 同一个指标，不同人算出不同结果
+  - title: 权限难控制
+    detail: 成本、客户等数据不是人人都能看
+  - title: 要找人拉报表
+    detail: 想看数字要等别人整理
+
+flow:
+  - step: 提出问题
+    lane: user
+    note: 如哪些原料低于安全库存
+  - step: 匹配指标口径
+    lane: ai
+    note: 只能用已批准的指标定义
+    edge: 问题
+  - step: 检查权限
+    lane: ai
+    type: decision
+    note: 角色可看的仓库、客户、成本
+  - step: 执行只读查询
+    lane: erp
+  - step: 生成回答
+    lane: ai
+    note: 数字只取自查询结果
+  - step: 查看与下钻
+    lane: user
+    edge: 回答
+
+en:
+  title: Governed ERP Q&A
+  summary: Managers ask in plain words; AI answers from the ERP on agreed metrics and their role's access
+  description: >
+    Managers want stock, sales, purchasing and production figures on demand, but people calculate metrics such
+    as gross margin differently, and not everyone may see every warehouse, customer or cost. Today someone has
+    to pull a report, and the numbers rarely agree.
+  pain_points:
+    - title: Metrics don't agree
+      detail: The same metric gives different numbers from different people
+    - title: Access hard to control
+      detail: Not everyone should see costs or every customer
+    - title: Waiting for reports
+      detail: Every figure means waiting for someone to pull it
+  flow:
+    - step: Ask a question
+      lane: user
+      note: e.g. which materials are below safety stock?
+    - step: Match a metric
+      lane: ai
+      note: Only approved metric definitions
+      edge: Question
+    - step: Check access
+      lane: ai
+      type: decision
+      note: Warehouses, customers, costs the role may see
+    - step: Run read-only query
+      lane: erp
+    - step: Write the answer
+      lane: ai
+      note: Numbers only from the query result
+    - step: Read and drill down
+      lane: user
+      edge: Answer

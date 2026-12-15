@@ -1,31 +1,37 @@
 id: sc-batch-doc-capture
-title: 批量单据拍照识别入账
+title: 单据拍照识别生成系统单据
 domain: supply-chain
 status: [delivered, replicable, demo]
 owner: Elmond
-updated: 2026-10-20
-industry: 轮胎零售与汽车服务
+updated: 2026-12-15
+industry: 通用
 systems: [YonBIP, YonSuite, NCC]
 products: [YonWork, YonSuite]
 system: ERP
 visual: batch
+demo_video:
+  - path: videos/sc-batch-doc-capture/po-from-photo.mp4
+    label: 拍照生成采购订单
+    label_en: Photo to purchase order
 
-summary: 一次上传多张手写零售单、收货单照片，逐张识别，确认一次后分别生成系统单据
+summary: 手写零售单、收货单、采购单拍照上传，逐张识别，确认一次后分别生成系统单据
 
 description: >
-  门店的零售订单和供应商收货单（GRN）很多是手写的，需要人工逐张录入系统，分别生成零售订单和采购入库单。
-  两类单据常混在一起，需要先分辨类型；某张读不清或写入失败时，也要说清是哪一张。
+  零售单、收货单（GRN）、供应商报价单和手写订单很多是纸质的，要人工逐张录入，分别生成零售订单、采购入库单或采购订单。
+  几类单据常混在一起，要先分辨类型、查对编码；某张读不清或写入失败时，也要说清是哪一张。
 
 pain_points:
   - title: 手写单据靠手录
-    detail: 手写零售单、收货单需逐张人工录入系统
+    detail: 纸质单据需逐张人工录入系统
   - title: 单据类型混杂
-    detail: 零售单与收货单混在一起，录入前要先分辨
+    detail: 几类单据混在一起，录入前要先分辨
+  - title: 编码要逐个查找
+    detail: 供应商、物料编码要人工查找匹配
 
 flow:
   - step: 上传多张照片
     lane: user
-    note: 手写零售单与收货单可混传
+    note: 多类单据可混传
   - step: 逐张拆分
     lane: ai
     note: 一张照片即一张单据
@@ -33,10 +39,10 @@ flow:
   - step: 判断单据类型
     lane: ai
     type: decision
-    note: 零售单或收货单，逐张判断
+    note: 零售单、收货单或采购单
   - step: 抽取字段
     lane: ai
-    note: 商品、数量、单价、车牌等
+    note: 匹配供应商、物料编码
   - step: 逐张校验
     lane: ai
     note: 读不出的只作废那一张
@@ -46,30 +52,36 @@ flow:
     edge: 确认表
   - step: 分类型写入
     lane: erp
-    note: 零售订单 / 采购入库单
+    note: 零售订单、入库单、采购订单
     edge: 整批放行
   - step: 收到结果
     lane: user
     note: 各自单号；失败则逐张说明
     edge: 回复
 
+extensions:
+  - title: 按价格与审批规则下单
+    detail: "采购单先按供应商价目表、金额上限、起订量校验，超出才送审批"
+
 en:
-  title: Batch Photo Document Capture
-  industry: Tyre retail & auto service
-  summary: Photos of handwritten retail orders and GRNs become ERP documents after one confirmation
+  title: Photo to ERP Documents
+  industry: General
+  summary: Photos of retail orders, GRNs and purchase orders become ERP documents after one confirmation
   description: >
-    Many store retail orders and supplier goods receipts (GRNs) are handwritten and have to be keyed into the
-    system one by one, as retail orders and purchase receipts respectively. The two types often arrive mixed and
-    must be told apart first, and when one sheet can't be read or fails to post, staff need to know which one.
+    Retail orders, goods receipts (GRNs), supplier quotes and handwritten orders often arrive on paper and are
+    keyed in one by one as retail orders, receipts or purchase orders. Types arrive mixed, codes must be looked
+    up, and when one sheet can't be read or fails to post, staff need to know which one.
   pain_points:
     - title: Handwritten, hand-keyed
-      detail: Handwritten retail orders and GRNs are keyed in one by one
+      detail: Paper documents are keyed in one by one
     - title: Mixed document types
-      detail: Retail orders and GRNs arrive together and must be sorted first
+      detail: Several types arrive together and must be sorted first
+    - title: Codes looked up by hand
+      detail: Supplier and item codes are matched manually
   flow:
     - step: Upload photos
       lane: user
-      note: Retail orders and GRNs, mixed
+      note: Several types, mixed
     - step: Split per photo
       lane: ai
       note: One photo, one document
@@ -77,10 +89,10 @@ en:
     - step: Classify each
       lane: ai
       type: decision
-      note: Retail order or GRN
+      note: Retail order, GRN or PO
     - step: Extract fields
       lane: ai
-      note: Items, qty, price, plate, supplier
+      note: Supplier and item codes matched
     - step: Validate each
       lane: ai
       note: Unreadable ones dropped alone
@@ -90,12 +102,12 @@ en:
       edge: Review
     - step: Post by type
       lane: erp
-      note: Retail order / purchase receipt
+      note: Retail order, receipt or PO
       edge: Approved
     - step: Get results
       lane: user
       note: Document numbers; failures itemised
       edge: Reply
-
-sources:
-  - Stamford diagram 02 (screenshot)
+  extensions:
+    - title: Price and approval rules
+      detail: "POs checked against price list, limit and MOQ; only exceptions need approval"

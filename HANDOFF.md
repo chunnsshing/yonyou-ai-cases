@@ -70,6 +70,11 @@ Follow `BRIEFING.md` section 4 for content. In short:
 - `systems` (optional): which Yonyou systems the case applies to, shown under Industry on the case page. A list of
   the short names `YonBIP`, `YonSuite`, `NCC` only, e.g. `systems: [YonBIP, NCC]`. Ask your user; don't guess. It is
   separate from `system:`, which only names the third swimlane.
+- `extensions` (optional, 1–4 items): where this one function grows next, shown behind an **Extended use /
+  延伸应用** button under the flow on the case page (the home card doesn't change). Each item is either
+  `title` + `detail` (shown as **Next phase / 后续阶段**, red dashed like `type: future`; zh ≤12/40 chars,
+  en ≤26/80) or `case: <another case id>` (shows that case's title and tags and links to it). Write it in the
+  Chinese fields and inside `en:`, same number of items in the same order.
 - `owner`: your user's name. Don't edit cases another owner holds unless they agree.
 - `updated`: today's date, YYYY-MM-DD. **It is not shown on the site** (clients don't need it); it is
   kept in the yaml and in the page data for the team.
@@ -122,7 +127,7 @@ at the end?" and take the closest row below. Sharing a picture with another case
 | `gauge` | Half-circle gauge | One overall score or rating | `fin-customer-credit-score` |
 | `radar` | Five-point radar | A score across several dimensions | `sc-procurement-analysis` |
 | `compare` | Stacked columns, best one in red | Choosing between options | `sales-cost-estimate-quotation` |
-| `doc` | Tilted paper → system document | One photo or PDF becomes a system record | `sc-po-from-photo` |
+| `doc` | Tilted paper → system document | One photo or PDF becomes a system record | `mfg-issue-sheet-loss-ratio` |
 | `batch` | Stack of paper → several documents | Many inputs become records in one go | `sc-batch-doc-capture` |
 | `order` | Email → document → truck | An order runs from request to delivery | `sales-po-email-to-do` |
 | `pay` | Invoice → approved → bank | An invoice runs through to payment | — |
