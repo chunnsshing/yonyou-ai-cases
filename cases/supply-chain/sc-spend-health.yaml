@@ -1,0 +1,85 @@
+id: sc-spend-health
+title: 采购支出健康度
+domain: supply-chain
+status: demo
+owner: Fanfan
+updated: 2026-12-15
+industry: 通用
+systems: [YonBIP, YonSuite, NCC]
+products: [YonWork, YonBIP]
+system: YonBIP
+visual: graph
+
+summary: 一句话给采购支出打分，讲清三条风险和下一步，看板里每个数字都能点到订单
+
+description: >
+  月底采购经理要回头看：钱是不是压在少数供应商、少数品类上，买的东西有没有走合同。数据都在采购订单里，但要自己导出几百行、做透视、算集中度，半天起步，只能隔一段时间做一次；每次口径不一样，月和月之间没法比，算出来的数也追不回具体订单。
+
+pain_points:
+  - title: 导出手算太慢
+    detail: 几百行订单导出来做透视，半天起步，只能隔一段时间做一次
+  - title: 口径每次不同
+    detail: 集中度、合同外采购每次算法不一样，月和月之间没法比
+  - title: 数字追不回订单
+    detail: 报表里的比例点不到具体订单，说服力弱
+
+flow:
+  - step: 提出问题
+    lane: user
+    note: 一句话问采购支出健不健康
+  - step: 读取采购订单
+    lane: erp
+    note: 近 12 个月订单，含供应商、品类和合同
+    edge: 问题
+  - step: 计算健康分
+    lane: ai
+    note: 供应商集中、合同外采购、品类集中加权打分
+    edge: 订单数据
+  - step: 判断风险等级
+    lane: ai
+    type: decision
+    note: 满分 100，低于 60 为高风险
+  - step: 写风险并出看板
+    lane: ai
+    note: 每条风险写现在多少、为什么、下一步；数字可点到订单
+  - step: 决定改进措施
+    lane: user
+    note: 点开订单核对，再定换供应商或补合同
+    edge: 看板
+
+en:
+  title: Procurement Spend Health
+  industry: General
+  summary: One question scores procurement spend and names three risks; every number drills down to orders
+  description: >
+    At month-end the manager checks whether spend sits with a few suppliers or categories and whether it is under contract. The data is in the purchase orders, but hundreds of rows must be exported and pivoted by hand. That takes half a day, so it is done rarely; the method changes each time, so months can't be compared, and numbers can't be traced to orders.
+  pain_points:
+    - title: Slow by hand
+      detail: Exporting and pivoting hundreds of rows takes half a day, so it is done rarely
+    - title: Method changes
+      detail: Worked out differently each time, so months can't be compared
+    - title: No link to orders
+      detail: The shares in the report can't be clicked through to the orders behind them
+  flow:
+    - step: Ask
+      lane: user
+      note: One question on whether spend is healthy
+    - step: Read purchase orders
+      lane: erp
+      note: Last 12 months, with supplier, category and contract
+      edge: Question
+    - step: Score spend health
+      lane: ai
+      note: Weights supplier and category concentration and off-contract buying
+      edge: Order data
+    - step: Rate the risk
+      lane: ai
+      type: decision
+      note: Out of 100; below 60 is high risk
+    - step: Risks and dashboard
+      lane: ai
+      note: Each risk says where it stands, why and what next; numbers drill down to orders
+    - step: Decide next steps
+      lane: user
+      note: Check the orders, then switch suppliers or add contracts
+      edge: Dashboard
