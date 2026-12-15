@@ -223,6 +223,8 @@ svg.links text.hot{fill:var(--brand);font-weight:600}
 .ext-item{position:relative;border-radius:9px;padding:12px 12px 10px;text-align:left;background:#fff}
 .ext-item.next{border:1.5px dashed var(--brand)}
 .ext-item.next .chip{position:absolute;top:-9px;right:8px;font-size:9.5px;font-weight:700;padding:0 5px;height:16px;line-height:14px;border-radius:4px;background:#fff;border:1px solid currentColor;color:var(--brand)}
+.ext-item.ready{border:1.5px solid #16A34A}
+.ext-item.ready .chip{position:absolute;top:-9px;right:8px;font-size:9.5px;font-weight:700;padding:0 5px;height:16px;line-height:14px;border-radius:4px;background:#fff;border:1px solid currentColor;color:#16A34A}
 .ext-item.link{border:1.5px solid var(--line);cursor:pointer}
 .ext-item.link:hover{border-color:var(--brand)}
 .ext-item b{display:block;font-family:var(--display);font-size:13.5px;font-weight:700;line-height:1.3;margin-bottom:4px}
@@ -264,14 +266,14 @@ const UI = {
   zh: { export_domain: '导出本领域 PDF', export: '导出 PDF', prev: '← 上一个', next: '下一个 →', back: '← 返回',
         example: '示例', steps: n => `AI × ${n} 环节`, empty: d => `该领域暂无场景<br>在 cases/${d}/ 下新增 yaml 文件即可`,
         built: '更新于', clear: '清除筛选', none: '当前筛选下没有场景', industry: '行业', systems: '适用系统', products: '产品', client: '客户', owner: '负责人', updated: '更新',
-        ext: '延伸应用', desc: '场景描述', pains: '业务痛点', flow: '标准流程 · AI 介入点', ai: 'AI 环节（YonWork）', manual: '例外 / 后续阶段', lanes: ['使用者', 'YonWork'], types: {decision: '判断', exception: '例外', future: '后续阶段'},
+        ext: '延伸应用', extReady: '已就绪', desc: '场景描述', pains: '业务痛点', flow: '标准流程 · AI 介入点', ai: 'AI 环节（YonWork）', manual: '例外 / 后续阶段', lanes: ['使用者', 'YonWork'], types: {decision: '判断', exception: '例外', future: '后续阶段'},
         fallback: '', lang: 'EN', lang_tip: '按 L 切换英文', close: '关闭', vplay: '播放（空格）', vpause: '暂停（空格）', mute: '静音', unmute: '取消静音', full: '全屏',
         play: '播放 Demo', site: '用友新加坡', cta: '预约演示', copy: '用友新加坡',
         eyebrow: 'YonWork AI', hero: '看 AI 如何融入企业标准业务流程：按业务领域浏览场景、流程与 Demo' },
   en: { export_domain: 'Export PDF', export: 'Export PDF', prev: '← Prev', next: 'Next →', back: '← Back',
         example: 'Sample', steps: n => `AI × ${n} step${n > 1 ? 's' : ''}`, empty: d => `No use cases yet<br>Add a yaml file under cases/${d}/`,
         built: 'Updated', clear: 'Clear', none: 'No use cases match this filter', industry: 'Industry', systems: 'Systems', products: 'Products', client: 'Client', owner: 'Owner', updated: 'Updated',
-        ext: 'Extended use', desc: 'Scenario', pains: 'Pain Points', flow: 'Standard Process · Where AI Fits', ai: 'AI step (YonWork)', manual: 'Exception / later phase', lanes: ['User', 'YonWork'], types: {decision: 'Decision', exception: 'Exception', future: 'Next phase'},
+        ext: 'Extended use', extReady: 'Ready', desc: 'Scenario', pains: 'Pain Points', flow: 'Standard Process · Where AI Fits', ai: 'AI step (YonWork)', manual: 'Exception / later phase', lanes: ['User', 'YonWork'], types: {decision: 'Decision', exception: 'Exception', future: 'Next phase'},
         fallback: '中文 only', lang: '中文', lang_tip: 'Press L for Chinese', close: 'Close', vplay: 'Play (Space)', vpause: 'Pause (Space)', mute: 'Mute', unmute: 'Unmute', full: 'Full screen',
         play: 'Play Demo', site: 'Yonyou Singapore', cta: 'Free Demo', copy: 'Yonyou Singapore',
         eyebrow: 'YonWork AI', hero: 'See where AI fits into standard business processes. Browse use cases, process flows and demos by business area.' },
@@ -404,14 +406,14 @@ function toggle(id) {
   renderHome();
 }
 
-/* ---------- 延伸应用：title/detail = 后续阶段（红色虚线，同 type: future）；case: = 另一个场景，可点开 ---------- */
+/* ---------- 延伸应用：title/detail = 后续阶段（红色虚线，同 type: future；ready: true = 已就绪，绿色实线）；case: = 另一个场景，可点开 ---------- */
 function extHTML(c, nav) {
   const items = (C(c).extensions || []), u = U();
   if (!items.length || !nav) return '';
   return `<div class="ext noprint"><div class="ext-panel">${items.map(x => {
     if (x.case) { const o = DATA.cases.find(k => k.id === x.case); if (!o) return '';
       return `<div class="ext-item link" onclick="go('#/case/${o.id}')"><b>${esc(C(o).title)}<span class="go">›</span></b><span>${esc(C(o).summary)}</span><div class="tags">${tags(o)}</div></div>`; }
-    return `<div class="ext-item next"><span class="chip">${u.types.future}</span><b>${esc(x.title)}</b><span>${esc(x.detail)}</span></div>`;
+    return `<div class="ext-item ${x.ready ? 'ready' : 'next'}"><span class="chip">${x.ready ? u.extReady : u.types.future}</span><b>${esc(x.title)}</b><span>${esc(x.detail)}</span></div>`;
   }).join('')}</div><button class="ext-btn" onclick="this.parentElement.classList.toggle('open')">${u.ext} · ${items.length}</button></div>`;
 }
 

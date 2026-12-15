@@ -1,19 +1,19 @@
 id: mfg-customs-settlement-report
-title: 越南海关结算报告自动生成
+title: 海关结算报告自动生成
 domain: manufacturing
-status: [to-verify]
+status: [demo]
 owner: Elmond
 updated: 2026-12-15
-industry: 加工与出口生产（越南）
+industry: 加工与出口生产
 systems: [YonSuite]
 products: [YonWork, YonSuite]
 system: YonSuite
 visual: dash
 
-summary: 从ERP数据按新版表格生成越南海关年度结算报告（15、15a、16号表）
+summary: 从ERP数据按海关最新表格生成年度结算报告
 
 description: >
-  在越南从事加工或出口生产的企业，每个财年结束后要向海关提交结算报告：进口原料和出口成品的进出存，
+  从事加工或出口生产的企业，每个财年结束后要向海关提交结算报告：进口原料和出口成品的进出存，
   以及实际耗用定额。数据分散在采购、生产、库存和出口单据里，物料编码和单位常与报关记录不一致，多靠人工在Excel里核对。
 
 pain_points:
@@ -22,7 +22,7 @@ pain_points:
   - title: 编码单位不一致
     detail: ERP的物料编码和单位与报关记录常对不上
   - title: 表格规则在变
-    detail: 2026年2月起新版表格要求更细的申报项
+    detail: 新版表格要求更细的申报项
 
 flow:
   - step: 读取进口与采购
@@ -37,9 +37,9 @@ flow:
   - step: 换算与核对
     lane: ai
     note: 统一单位，标出不一致
-  - step: 生成三张报表
+  - step: 生成结算报表
     lane: ai
-    note: 15、15a、16号表，Excel
+    note: 海关要求的各张表，Excel
   - step: 填写报关单号
     lane: user
     note: 由用户填写，不由AI生成
@@ -48,11 +48,11 @@ flow:
     lane: user
 
 en:
-  title: Vietnam Customs Settlement Report
-  industry: Processing & export manufacturing (Vietnam)
-  summary: Builds Vietnam's year-end customs settlement reports (forms 15, 15a, 16) from ERP data
+  title: Customs Settlement Report
+  industry: Processing & export manufacturing
+  summary: Builds the year-end customs settlement report on the latest customs forms from ERP data
   description: >
-    Processing and export manufacturers in Vietnam must file a settlement report with customs
+    Processing and export manufacturers must file a settlement report with customs
     after each financial year: stock movements of imported materials and exported products, plus actual consumption
     norms. The data spans purchasing, production, stock and export documents, and ERP codes and
     units often differ from customs records, so teams reconcile by hand in Excel.
@@ -62,7 +62,7 @@ en:
     - title: Codes and units differ
       detail: ERP item codes and units often don't match customs records
     - title: Forms keep changing
-      detail: New forms from February 2026 ask for more detail
+      detail: New forms ask for more detail
   flow:
     - step: Read imports
       lane: erp
@@ -78,7 +78,7 @@ en:
       note: One unit; mismatches flagged
     - step: Build the forms
       lane: ai
-      note: Forms 15, 15a, 16 in Excel
+      note: Every customs form, in Excel
     - step: Add customs refs
       lane: user
       note: Entered by the user, not AI

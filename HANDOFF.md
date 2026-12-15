@@ -73,7 +73,8 @@ Follow `BRIEFING.md` section 4 for content. In short:
 - `extensions` (optional, 1–4 items): where this one function grows next, shown behind an **Extended use /
   延伸应用** button under the flow on the case page (the home card doesn't change). Each item is either
   `title` + `detail` (shown as **Next phase / 后续阶段**, red dashed like `type: future`; zh ≤12/40 chars,
-  en ≤26/80) or `case: <another case id>` (shows that case's title and tags and links to it). Write it in the
+  en ≤26/80; add `ready: true` to both the zh and en item once it is built, and it shows as **Ready / 已就绪**,
+  solid green) or `case: <another case id>` (shows that case's title and tags and links to it). Write it in the
   Chinese fields and inside `en:`, same number of items in the same order.
 - `owner`: your user's name. Don't edit cases another owner holds unless they agree.
 - `updated`: today's date, YYYY-MM-DD. **It is not shown on the site** (clients don't need it); it is

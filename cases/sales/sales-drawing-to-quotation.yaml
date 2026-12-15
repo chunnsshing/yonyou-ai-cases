@@ -46,8 +46,10 @@ flow:
 extensions:
   - title: 推荐工艺路线
     detail: "从相似历史订单得出统一的工程流程，不再靠人逐单判断"
+    ready: true
   - title: 报价时预估交期
     detail: "结合工艺路线与产能，在报价阶段就给客户交期"
+    ready: true
   - case: fin-quote-vs-actual-cost
 
 en:
@@ -87,6 +89,8 @@ en:
   extensions:
     - title: Route from past jobs
       detail: "One standard workflow chosen from similar past jobs, not one person's call"
+      ready: true
     - title: Delivery date when quoting
       detail: "Route plus capacity gives the customer a delivery date when they get the quote"
+      ready: true
     - case: fin-quote-vs-actual-cost

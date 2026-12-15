@@ -118,7 +118,7 @@ def status_list(v):
 
 
 def check_extensions(case, rel, ids, errors):
-    """extensions（可选，1–4 条）：每条是 title + detail（后续阶段），或 case: 另一个场景 id。
+    """extensions（可选，1–4 条）：每条是 title + detail（后续阶段；加 ready: true = 已就绪），或 case: 另一个场景 id。
     中英文条数和顺序一致；case: 必须是存在的场景；长度超限算错误。"""
     E = lambda m: errors.append(f"{rel}: {m}")
     zh, en = case.get("extensions"), (case.get("en") or {}).get("extensions")
@@ -141,6 +141,8 @@ def check_extensions(case, rel, ids, errors):
             elif a["case"] == case.get("id"):
                 E(f"extensions 第{i}条：不能指向场景自己")
             continue
+        if bool(a.get("ready")) != bool(b.get("ready")):
+            E(f"extensions 第{i}条：中英文的 ready 必须相同")
         for lang, item in (("zh", a), ("en", b)):
             tag = "" if lang == "zh" else "en."
             for k in ("title", "detail"):
