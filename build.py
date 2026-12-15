@@ -21,9 +21,9 @@ VIDEO_EXT = {".mp4", ".mov", ".m4v", ".webm"}
 HTML_EXT = {".html", ".htm"}       # 结果看板等 HTML Demo，点击直接打开
 LIMITS = {  # 字段: 最大长度（中文按字数，英文按字符数；超出=警告）
     "zh": {"title": 18, "summary": 40, "description": 140, "pain.title": 12, "pain.detail": 40,
-           "flow.step": 9, "flow.note": 18, "flow.edge": 6},    # 7–8 步时的上限
+           "flow.step": 9, "flow.note": 18, "flow.edge": 6, "ext.title": 12, "ext.detail": 40},    # 7–8 步时的上限
     "en": {"title": 34, "summary": 95, "description": 380, "pain.title": 26, "pain.detail": 80,
-           "flow.step": 18, "flow.note": 40, "flow.edge": 14},
+           "flow.step": 18, "flow.note": 40, "flow.edge": 14, "ext.title": 26, "ext.detail": 80},
 }
 WIDE = {"zh": {"flow.step": 10, "flow.note": 26}, "en": {"flow.step": 24, "flow.note": 80}}   # ≤6 步时节点更宽
 LANES = ("user", "ai", "erp")        # 泳道：使用者 / YonWork / 系统
@@ -117,6 +117,42 @@ def status_list(v):
     return [s(x) for x in (v if isinstance(v, list) else [v])]
 
 
+def check_extensions(case, rel, ids, errors):
+    """extensions（可选，1–4 条）：每条是 title + detail（后续阶段；加 ready: true = 已就绪），或 case: 另一个场景 id。
+    中英文条数和顺序一致；case: 必须是存在的场景；长度超限算错误。"""
+    E = lambda m: errors.append(f"{rel}: {m}")
+    zh, en = case.get("extensions"), (case.get("en") or {}).get("extensions")
+    if zh is None and en is None:
+        return
+    if not isinstance(zh, list) or not isinstance(en, list):
+        E("extensions 要同时写在中文（顶层）和 en: 里，都写成列表"); return
+    if not 1 <= len(zh) <= 4:
+        E(f"extensions 写 1–4 条（当前 {len(zh)}）")
+    if len(zh) != len(en):
+        E("en.extensions 条数必须与中文一致"); return
+    for i, (a, b) in enumerate(zip(zh, en), 1):
+        if not isinstance(a, dict) or not isinstance(b, dict):
+            E(f"extensions 第{i}条格式不对"); continue
+        if a.get("case") or b.get("case"):
+            if a.get("case") != b.get("case"):
+                E(f"extensions 第{i}条：中英文的 case 必须相同（顺序一致）")
+            elif a["case"] not in ids:
+                E(f"extensions 第{i}条：case `{a['case']}` 不存在")
+            elif a["case"] == case.get("id"):
+                E(f"extensions 第{i}条：不能指向场景自己")
+            continue
+        if bool(a.get("ready")) != bool(b.get("ready")):
+            E(f"extensions 第{i}条：中英文的 ready 必须相同")
+        for lang, item in (("zh", a), ("en", b)):
+            tag = "" if lang == "zh" else "en."
+            for k in ("title", "detail"):
+                v = s(item.get(k))
+                if not v:
+                    E(f"{tag}extensions 第{i}条需要 {k}（或改写成 case: 场景id）")
+                elif len(v) > LIMITS[lang]["ext." + k]:
+                    E(f"{tag}extensions 第{i}条 {k} 超长（{len(v)} > {LIMITS[lang]['ext.' + k]}）")
+
+
 def validate(case, path, site, errors, warnings):
     rel = path.relative_to(ROOT)
     E = lambda m: errors.append(f"{rel}: {m}")
@@ -168,6 +204,8 @@ def content(c):
         "pain_points": [{"title": s(p.get("title")), "detail": s(p.get("detail"))} for p in c.get("pain_points") or []],
         "flow": [{"step": s(f.get("step")), "lane": s(f.get("lane")), "note": s(f.get("note")), "edge": s(f.get("edge")),
                   "type": s(f.get("type"))} for f in c.get("flow") or []],
+        "extensions": [{"case": s(x["case"])} if x.get("case") else {"title": s(x.get("title")), "detail": s(x.get("detail"))}
+                       for x in c.get("extensions") or [] if isinstance(x, dict)],
     }
 
 
@@ -231,7 +269,14 @@ def main():
     strict, check = "--strict" in sys.argv, "--check" in sys.argv
     site = load_yaml(ROOT / "site.yaml")
     errors, warnings, cases, seen = [], [], [], {}
-    for path in sorted((ROOT / "cases").glob("*/*.y*ml")):
+    paths = sorted((ROOT / "cases").glob("*/*.y*ml"))
+    ids = set()
+    for path in paths:
+        try:
+            ids.add((load_yaml(path) or {}).get("id"))
+        except yaml.YAMLError:
+            pass
+    for path in paths:
         try:
             case = load_yaml(path)
         except yaml.YAMLError as e:
@@ -239,6 +284,7 @@ def main():
             continue
         n = len(errors)
         validate(case, path, site, errors, warnings)
+        check_extensions(case, path.relative_to(ROOT), ids, errors)
         if case.get("id") in seen:
             errors.append(f"{path.relative_to(ROOT)}: id 与 {seen[case['id']]} 重复")
         seen[case.get("id")] = path.relative_to(ROOT)

@@ -1,0 +1,85 @@
+id: sc-stocktake-variance
+title: 盘点表拍照与差异原因
+domain: supply-chain
+status: [demo]
+owner: Elmond
+updated: 2026-12-15
+industry: 食品制造
+products: [YonWork]
+system: ERP
+visual: match
+
+summary: 系统按库位打印盘点表，拍照识别实盘数，当天看到差异，记录原因后再调整
+
+description: >
+  盘点结果先手写在纸上，再逐行录入系统，差异要几天后才看到。
+  差异也没有记录原因，分不清是损耗、丢失还是录入错误。
+
+pain_points:
+  - title: 手写后再录入
+    detail: 盘点表逐行手工录入，差异几天后才出来
+  - title: 差异没有原因
+    detail: 分不清是损耗、丢失还是录入错误
+
+flow:
+  - step: 生成盘点单
+    lane: erp
+    note: 按库位顺序打印，带行号与二维码
+  - step: 实盘并填写
+    lane: user
+    note: 盘点期间冻结该仓库
+    edge: 盘点表
+  - step: 拍照上传
+    lane: user
+  - step: 识别盘点数
+    lane: ai
+    note: 二维码定位页，行号定位物料
+    edge: 照片
+  - step: 检查漏填
+    lane: ai
+    type: decision
+    note: 漏填或读不清的行退回复盘
+  - step: 审阅差异
+    lane: user
+    note: 超出阈值须填写原因
+    edge: 差异表
+  - step: 过账调整
+    lane: erp
+    note: 审批后调整并解冻
+
+en:
+  title: Stocktake Photo & Variance Cause
+  summary: Bin-order count sheets, counts read from a photo, variances the same day with a cause
+  description: >
+    Counts are written on paper and then keyed in line by line, so variances surface days later. Nobody records
+    why stock differs, so wastage, loss and recording errors look the same.
+  pain_points:
+    - title: Written, then rekeyed
+      detail: Count sheets are keyed in by hand; variances show days later
+    - title: Variances have no cause
+      detail: Wastage, loss and recording errors can't be told apart
+  flow:
+    - step: Create the count
+      lane: erp
+      note: Bin-order sheet, line IDs, QR
+    - step: Count and write
+      lane: user
+      note: Warehouse frozen during count
+      edge: Count sheet
+    - step: Send a photo
+      lane: user
+    - step: Read the counts
+      lane: ai
+      note: QR finds page; line ID finds item
+      edge: Photo
+    - step: Check gaps
+      lane: ai
+      type: decision
+      note: Missing lines go to recount
+    - step: Review variance
+      lane: user
+      note: Cause needed above threshold
+      edge: Variance
+    - step: Post adjustment
+      lane: erp
+      note: After approval; unfreeze

@@ -58,6 +58,13 @@ flow:                            # 必填。标准业务流程 3–8 步，按�
     note: 只看不确定的行
     edge: 订单草稿
 
+extensions:                      # 选填。1–4 条：这个功能下一步还能延伸到哪里（场景页「延伸应用」按钮）
+  - title: 延伸用法               # ≤12 字：显示为「后续阶段」（红色虚线，同 type: future）
+    detail: 一句话说明            # ≤40 字
+    # ready: true                 # 选填：已经做好可用 → 显示「已就绪」（绿色实线）；en: 里同一条也要写
+  - case: other-case-id          # 或：指向另一个场景 id，显示那个场景的标题和标签，可点开
+                                 # 首页卡片不变；没有这个字段就不显示按钮
+
 # ---------- 英文版（页面按 L 键切换）----------
 # 结构必须与上面一一对应：痛点条数相同、流程步数相同、每步 lane / type 相同
 # 英文上限（字符数）：title 34 / summary 95 / description 380 / 痛点 title 26、detail 80
@@ -88,6 +95,10 @@ en:
       lane: user
       note: Only uncertain lines
       edge: Draft
+  extensions:                    # same number and order as above; title ≤26, detail ≤80 characters
+    - title: Extended use
+      detail: One line on it
+    - case: other-case-id
 
 sources:                         # 选填。原始资料出处（文件名/链接），便于回溯，不在页面展示
   - raw/xxx.pdf

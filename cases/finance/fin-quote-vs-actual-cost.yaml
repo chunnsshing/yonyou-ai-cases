@@ -1,0 +1,94 @@
+id: fin-quote-vs-actual-cost
+title: 报价估算与实际成本对比
+domain: finance
+status: [demo]
+owner: Elmond
+updated: 2026-12-15
+industry: 制造业
+products: [YonWork]
+system: ERP
+visual: compare
+
+summary: 订单完工后对比报价时的成本估算与实际成本，解释差异，并回馈下一次报价
+
+description: >
+  制造企业报价时估算物料、工时和外协成本，但订单完工后很少回头核对估算是否准确。
+  实际成本分散在领料、工时和采购单据里，差异要人工逐单整理，下次报价仍沿用同样的假设。
+
+pain_points:
+  - title: 估算准不准不知道
+    detail: 完工后很少回头核对报价时的成本估算
+  - title: 差异整理靠人工
+    detail: 实际成本分散在领料、工时、采购单据中
+  - title: 报价假设不更新
+    detail: 下一次报价仍沿用同样的成本假设
+
+flow:
+  - step: 订单完工
+    lane: erp
+  - step: 读取报价估算
+    lane: erp
+    note: 报价时的成本构成
+  - step: 归集实际成本
+    lane: erp
+    note: 领料、工时、采购、外协
+  - step: 逐项比对
+    lane: ai
+    note: 按成本项算出差异
+  - step: 解释差异原因
+    lane: ai
+    note: 用量、价格还是工时
+  - step: 财务审阅
+    lane: user
+    edge: 差异报告
+  - step: 回馈报价参数
+    lane: ai
+    type: future
+    note: 修正下一次报价的假设
+
+extensions:
+  - title: 项目成本对比WBS预算
+    detail: "按WBS节点对比项目实际成本与预算，可直接提问"
+  - case: sales-drawing-to-quotation
+
+en:
+  title: Quoted vs Actual Job Cost
+  industry: Manufacturing
+  summary: Compares a job's actual cost with its quote estimate, explains gaps, feeds the next quote
+  description: >
+    Manufacturers estimate material, labour and subcontract costs when they quote, but rarely check afterwards
+    whether the estimate held. Actual costs are spread across issues, timesheets and purchases, gaps are
+    worked out by hand job by job, and the next quote reuses the same assumptions.
+  pain_points:
+    - title: Estimates never checked
+      detail: Few teams go back to test the quote estimate once the job is done
+    - title: Gaps found by hand
+      detail: Actual costs are spread across issues, labour and purchase documents
+    - title: Assumptions never updated
+      detail: The next quote reuses the same cost assumptions
+  flow:
+    - step: Job completed
+      lane: erp
+    - step: Read the estimate
+      lane: erp
+      note: Cost lines at quote time
+    - step: Collect actuals
+      lane: erp
+      note: Issues, labour, purchases
+    - step: Compare by line
+      lane: ai
+      note: Gap per cost line
+    - step: Explain the gaps
+      lane: ai
+      note: Quantity, price or labour
+    - step: Finance reviews
+      lane: user
+      edge: Gap report
+    - step: Update quoting
+      lane: ai
+      type: future
+      note: Correct next quote's assumptions
+  extensions:
+    - title: Project cost vs WBS budget
+      detail: "Compare actual project cost with budget by WBS node, and ask questions in chat"
+    - case: sales-drawing-to-quotation
